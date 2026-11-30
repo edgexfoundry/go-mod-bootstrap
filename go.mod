@@ -4,9 +4,9 @@ go 1.27
 
 require (
 	github.com/eclipse/paho.mqtt.golang v1.5.1
-	github.com/edgexfoundry/go-mod-configuration/v4 v4.1.0-dev.29
+	github.com/edgexfoundry/go-mod-configuration/v4 v4.1.0-dev.32
 	github.com/edgexfoundry/go-mod-core-contracts/v4 v4.1.0-dev.54
-	github.com/edgexfoundry/go-mod-messaging/v4 v4.1.0-dev.41
+	github.com/edgexfoundry/go-mod-messaging/v4 v4.1.0-dev.42
 	github.com/edgexfoundry/go-mod-registry/v4 v4.1.0-dev.21
 	github.com/edgexfoundry/go-mod-secrets/v4 v4.1.0-dev.36
 	github.com/golang-jwt/jwt/v5 v5.3.1
@@ -81,7 +81,7 @@ require (
 	github.com/miekg/pkcs11 v1.1.2 // indirect
 	github.com/mitchellh/reflectwalk v1.0.2 // indirect
 	github.com/muhlemmer/gu v0.3.1 // indirect
-	github.com/nats-io/nats.go v1.54.0 // indirect
+	github.com/nats-io/nats.go v1.56.0 // indirect
 	github.com/nats-io/nkeys v0.4.16 // indirect
 	github.com/nats-io/nuid v1.0.1 // indirect
 	github.com/oklog/ulid/v2 v2.1.1 // indirect
