@@ -66,6 +66,11 @@ func SetupWebListener(serviceConfig config.ServiceInfo, serviceName, addr string
 	return listener, nil
 }
 
+// ListensOnOverlay is always false when built with no_openziti: zero trust mode falls back to a TCP port.
+func ListensOnOverlay(_ config.ServiceInfo) bool {
+	return false
+}
+
 // ListenOnMode is the implementation for the case where the service is built with no_openziti flag.
 func ListenOnMode(bootstrapConfig config.BootstrapConfiguration, serverKey, addr string, _ startup.Timer, server *http.Server, dic *di.Container) error {
 	lc := container.LoggingClientFrom(dic.Get)

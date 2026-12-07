@@ -8,6 +8,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -91,6 +92,33 @@ func newHttpServerTestDic(port int) *di.Container {
 	})
 }
 
+func TestBootstrapHandlerServesEarlyListener(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	port := ln.Addr().(*net.TCPAddr).Port
+
+	router := echo.New()
+	router.GET("/ping", func(c echo.Context) error { return c.String(http.StatusOK, "pong") })
+	server := NewHttpServer(router, true, "test")
+	dic := newHttpServerTestDic(port)
+	dic.Update(di.ServiceConstructorMap{container.WebListenerName: func(get di.Get) interface{} { return ln }})
+
+	ctx, cancel := context.WithCancel(context.Background())
+	var wg sync.WaitGroup
+	require.True(t, server.BootstrapHandler(ctx, &wg, startup.NewTimer(1, 1), dic))
+	// taken from the DIC so bootstrap does not close it
+	assert.Nil(t, container.WebListenerFrom(dic.Get))
+
+	resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d/ping", port))
+	require.NoError(t, err)
+	_ = resp.Body.Close()
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+	cancel()
+	wg.Wait()
+	assert.False(t, server.IsRunning())
+}
+
 // The failure path ends in os.Exit(1), so each case runs in a child process. A goroutine waiting on
 // !IsRunning() (like a DB close handler) used to deadlock wg.Wait() there, hanging the child.
 func TestBootstrapHandlerExitsWhenServerFails(t *testing.T) {
@@ -99,7 +127,7 @@ func TestBootstrapHandlerExitsWhenServerFails(t *testing.T) {
 		return
 	}
 
-	for _, mode := range []string{"port-in-use"} {
+	for _, mode := range []string{"port-in-use", "early-listener"} {
 		t.Run(mode, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
@@ -123,6 +151,10 @@ func runFailingServer(mode string) {
 	}
 	server := NewHttpServer(echo.New(), true, "test")
 	dic := newHttpServerTestDic(ln.Addr().(*net.TCPAddr).Port) // port in use: ListenOnMode fails
+	if mode == "early-listener" {
+		_ = ln.Close() // Serve on the early listener fails
+		dic.Update(di.ServiceConstructorMap{container.WebListenerName: func(get di.Get) interface{} { return ln }})
+	}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	dic.Update(di.ServiceConstructorMap{container.CancelFuncName: func(get di.Get) interface{} { return cancel }})

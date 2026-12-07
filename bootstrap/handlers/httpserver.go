@@ -140,6 +140,10 @@ func (b *HttpServer) BootstrapHandler(
 		ReadHeaderTimeout: 5 * time.Second, // G112: A configured ReadHeaderTimeout in the http.Server averts a potential Slowloris Attack
 	}
 
+	// take the listener bound early by bootstrap so it is not closed after the handlers run
+	ln := container.WebListenerFrom(dic.Get)
+	dic.Update(di.ServiceConstructorMap{container.WebListenerName: func(get di.Get) interface{} { return nil }})
+
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
@@ -159,7 +163,12 @@ func (b *HttpServer) BootstrapHandler(
 		}()
 
 		b.isRunning.Store(true)
-		err := zerotrust.ListenOnMode(bootstrapConfig, b.serverKey, addr, t, server, dic)
+		var err error
+		if ln != nil {
+			err = server.Serve(ln)
+		} else {
+			err = zerotrust.ListenOnMode(bootstrapConfig, b.serverKey, addr, t, server, dic)
+		}
 
 		// "Server closed" error occurs when Shutdown above is called in the Done processing, so it can be ignored
 		if err != nil && err != http.ErrServerClosed {
