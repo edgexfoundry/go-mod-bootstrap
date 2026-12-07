@@ -174,6 +174,11 @@ func SetupWebListener(serviceConfig config.ServiceInfo, serviceName, addr string
 
 type OpenZitiIdentityKey struct{}
 
+// ListensOnOverlay reports whether the web server listens on the OpenZiti overlay instead of a TCP port.
+func ListensOnOverlay(serviceConfig config.ServiceInfo) bool {
+	return strings.EqualFold(serviceConfig.SecurityOptions[btConfig.SecurityModeKey], ZeroTrustMode)
+}
+
 // ListenOnMode configures and starts an HTTP server based on the provided security mode.
 // If the security mode is set to zerotrust, it establishes a zero trust overlay network using OpenZiti.
 // Otherwise, it listens on the specified address using the default network.

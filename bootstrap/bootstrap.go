@@ -1,7 +1,7 @@
 /*******************************************************************************
  * Copyright 2019 Dell Inc.
  * Copyright 2023 Intel Corporation
- * Copyright 2024-2025 IOTech Ltd
+ * Copyright 2024-2026 IOTech Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License. You may obtain a copy of the License at
@@ -17,10 +17,16 @@
 package bootstrap
 
 import (
+	"cmp"
 	"context"
 	"fmt"
+	"net"
 	"os"
 	"os/signal"
+	"reflect"
+	"runtime"
+	"slices"
+	"strconv"
 	"sync"
 	"syscall"
 
@@ -28,12 +34,14 @@ import (
 	"github.com/edgexfoundry/go-mod-bootstrap/v4/bootstrap/container"
 	"github.com/edgexfoundry/go-mod-bootstrap/v4/bootstrap/environment"
 	"github.com/edgexfoundry/go-mod-bootstrap/v4/bootstrap/flags"
+	"github.com/edgexfoundry/go-mod-bootstrap/v4/bootstrap/handlers"
 	"github.com/edgexfoundry/go-mod-bootstrap/v4/bootstrap/interfaces"
 	"github.com/edgexfoundry/go-mod-bootstrap/v4/bootstrap/messaging"
 	"github.com/edgexfoundry/go-mod-bootstrap/v4/bootstrap/registration"
 	"github.com/edgexfoundry/go-mod-bootstrap/v4/bootstrap/secret"
 	"github.com/edgexfoundry/go-mod-bootstrap/v4/bootstrap/startup"
 	"github.com/edgexfoundry/go-mod-bootstrap/v4/bootstrap/utils"
+	"github.com/edgexfoundry/go-mod-bootstrap/v4/bootstrap/zerotrust"
 	"github.com/edgexfoundry/go-mod-bootstrap/v4/di"
 
 	"github.com/edgexfoundry/go-mod-registry/v4/registry"
@@ -50,6 +58,16 @@ type Deferred func()
 func fatalError(err error, lc logger.LoggingClient) {
 	lc.Error(err.Error())
 	os.Exit(1)
+}
+
+// usesHttpServer reports whether handlers include HttpServer.BootstrapHandler, the only user of the early listener.
+// Services that bind Service.Port themselves must not have it held for them.
+func usesHttpServer(hs []interfaces.BootstrapHandler) bool {
+	// exact name, so look-alike HttpServer types in other modules don't match
+	want := reflect.TypeFor[handlers.HttpServer]().PkgPath() + ".(*HttpServer).BootstrapHandler-fm"
+	return slices.ContainsFunc(hs, func(h interfaces.BootstrapHandler) bool {
+		return runtime.FuncForPC(reflect.ValueOf(h).Pointer()).Name() == want
+	})
 }
 
 // translateInterruptToCancel spawns a go routine to translate the receipt of a SIGTERM signal to a call to cancel
@@ -158,6 +176,21 @@ func RunAndReturnWaitGroupWithOptions(
 		fatalError(err, lc)
 	}
 
+	// Bind the web server port before any other connection can take it as its ephemeral local port.
+	// HttpServer serves on it; if no handler takes it, it is closed after the handlers run.
+	if svc := serviceConfig.GetBootstrap().Service; svc != nil && svc.Port != 0 && usesHttpServer(handlers) &&
+		!zerotrust.ListensOnOverlay(*svc) {
+		ln, err := net.Listen("tcp", cmp.Or(svc.ServerBindAddr, svc.Host)+":"+strconv.Itoa(svc.Port))
+		if err != nil {
+			// not fatal: HttpServer falls back to binding the port itself, and fails then if it is still in use
+			lc.Warnf("unable to bind web server port early: %v", err)
+		} else {
+			dic.Update(di.ServiceConstructorMap{
+				container.WebListenerName: func(get di.Get) interface{} { return ln },
+			})
+		}
+	}
+
 	var registryClient registry.Client
 
 	envUseRegistry, wasOverridden := envVars.UseRegistry()
@@ -203,6 +236,9 @@ func RunAndReturnWaitGroupWithOptions(
 			startedSuccessfully = false
 			break
 		}
+	}
+	if ln := container.WebListenerFrom(dic.Get); ln != nil {
+		_ = ln.Close() // not taken by HttpServer, e.g. the service runs its own web server
 	}
 
 	// Service that don't use the Security Provider also will not collect metrics. These are the security services that
