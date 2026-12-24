@@ -76,8 +76,8 @@ github.com/edgexfoundry/go-mod-core-contracts/v4 v4.1.0-dev.55 h1:VFyYBtLOnxfd6f
 github.com/edgexfoundry/go-mod-core-contracts/v4 v4.1.0-dev.55/go.mod h1:p27om5jX9uCaIX0KcG5y+OrWITxFsaZzI942XwwqvMg=
 github.com/edgexfoundry/go-mod-messaging/v4 v4.1.0-dev.44 h1:bQ5xq2ptAPJmtiQYu11kv928uDYWGAE+xkl8ZJ9Fhiw=
 github.com/edgexfoundry/go-mod-messaging/v4 v4.1.0-dev.44/go.mod h1:OgCn6kSBTWp3oG42n0sDtahFUirQPOJh+/v+Iy7oCAk=
-github.com/edgexfoundry/go-mod-registry/v4 v4.1.0-dev.21 h1:ukN59/O/PDX7zhyYArlb01w7sSraeh8irqAx585Va3A=
-github.com/edgexfoundry/go-mod-registry/v4 v4.1.0-dev.21/go.mod h1:6nVJbkSN3KZFlSu/cEi74JCFadWJspDCAB6CbFJRIEU=
+github.com/edgexfoundry/go-mod-registry/v4 v4.1.0-dev.22 h1:k9fEznLYUqyIzk8Xg9sRV87Pw7nwzC69Jjr2mJ5gCfk=
+github.com/edgexfoundry/go-mod-registry/v4 v4.1.0-dev.22/go.mod h1:6nVJbkSN3KZFlSu/cEi74JCFadWJspDCAB6CbFJRIEU=
 github.com/edgexfoundry/go-mod-secrets/v4 v4.1.0-dev.37 h1:bBZvaL/gxtVnM0WZFQ8MMhH/gNzKy0XdKqhwhiY/gYw=
 github.com/edgexfoundry/go-mod-secrets/v4 v4.1.0-dev.37/go.mod h1:IMB9qH+GJmVyqgnE/3ULJlQq8lNTCbKCFZ60mUTnXow=
 github.com/emirpasic/gods v1.18.1 h1:FXtiHYKDGKCW2KzwZKx0iC0PQmdlorYgdFG9jPXJ1Bc=
