@@ -4,9 +4,9 @@ go 1.27
 
 require (
 	github.com/eclipse/paho.mqtt.golang v1.5.2
-	github.com/edgexfoundry/go-mod-configuration/v4 v4.1.0-dev.35
+	github.com/edgexfoundry/go-mod-configuration/v4 v4.1.0-dev.38
 	github.com/edgexfoundry/go-mod-core-contracts/v4 v4.1.0-dev.55
-	github.com/edgexfoundry/go-mod-messaging/v4 v4.1.0-dev.44
+	github.com/edgexfoundry/go-mod-messaging/v4 v4.1.0-dev.45
 	github.com/edgexfoundry/go-mod-registry/v4 v4.1.0-dev.21
 	github.com/edgexfoundry/go-mod-secrets/v4 v4.1.0-dev.37
 	github.com/golang-jwt/jwt/v5 v5.4.0
@@ -99,7 +99,7 @@ require (
 	github.com/power-devops/perfstat v0.0.0-20240221224432-82ca36839d55 // indirect
 	github.com/shirou/gopsutil/v4 v4.26.5 // indirect
 	github.com/speps/go-hashids v2.0.0+incompatible // indirect
-	github.com/spf13/cast v1.10.0 // indirect
+	github.com/spf13/cast v1.11.0 // indirect
 	github.com/spiffe/go-spiffe/v2 v2.10.0 // indirect
 	github.com/stretchr/objx v0.5.3 // indirect
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
